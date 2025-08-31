@@ -1,0 +1,20 @@
+# Ignore system files
+.DS_Store
+Thumbs.db
+*.lnk
+*.ini
+*.dat
+*.bif
+*.ms
+
+# Ignore logs
+*.log
+
+# Ignore node modules (future use ke liye)
+node_modules/
+
+# Ignore VSCode settings
+.vscode/
+
+# Ignore Desktop folder (galti se add hua tha)
+Desktop/
