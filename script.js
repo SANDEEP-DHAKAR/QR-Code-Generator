@@ -2,67 +2,83 @@ const qrText = document.getElementById('qr-text');
 const sizes = document.getElementById('sizes');
 const generateBtn = document.getElementById('GenerateBtn');
 const downloadBtn = document.getElementById('DownloadBtn');
-
 const qrContainer = document.querySelector('.qr-body');
+const loader = document.getElementById('loader');
+const toast = document.getElementById('toast');
 
 let size = sizes.value;
-let qr;  //global reference rakhenge
 
-
-//Generate Button
+// Generate Button
 generateBtn.addEventListener('click', (e) => {
-    e.preventDefault();
-    isEmptyInput();       //alert message ko show hoga is function se
-
+  e.preventDefault();
+  generateIfNotEmpty();
 });
 
+// Change size event
 sizes.addEventListener('change', (e) => {
-    size = e.target.value;
-    isEmptyInput();       //alert message ko show hoga is function se
+  size = e.target.value;
+  if (qrText.value.trim() !== "") generateIfNotEmpty();
 });
 
-function isEmptyInput() {
-    // if (qrText.value.length > 0) {
-    //     generateQRCode();
-    // }
-    // else {
-    //     alert("Bhaiya/Didi pahle koi text ya URL to dal")
-    // }
-
-    qrText.value.length > 0 ? generateQRCode() : alert("Bhaiya/Didi pahle koi text ya URL to dal")
+// Function: check empty input
+function generateIfNotEmpty() {
+  const text = qrText.value.trim();
+  if (text.length > 0) {
+    generateQRCode(text);
+  } else {
+    alert("⚠️ Bhaiya/Didi, pehle koi text ya URL to daaliye!");
+  }
 }
-function generateQRCode() {
-    qrContainer.innerHTML = "";     //old qr ko clear karne ke liye
+
+// Function: generate QR code with loader and toast
+function generateQRCode(text) {
+  qrContainer.innerHTML = "";
+  loader.style.display = "block";
+
+  setTimeout(() => {
+    loader.style.display = "none";
     new QRCode(qrContainer, {
-        text: qrText.value,
-        height: size,
-        width: size,
-        colorLight: "#fff",
-        colorDark: "#000"
+      text: text,
+      width: parseInt(size),
+      height: parseInt(size),
+      colorDark: "#000000",
+      colorLight: "#ffffff",
+      correctLevel: QRCode.CorrectLevel.H
     });
+    showToast();
+  }, 1000);
 }
 
-//Download Button
+// Toast Notification
+function showToast() {
+  toast.style.display = "block";
+  setTimeout(() => {
+    toast.style.display = "none";
+  }, 2500);
+}
+
+// Download Button
 downloadBtn.addEventListener('click', (e) => {
-    e.preventDefault();
+  e.preventDefault();
 
-    let img = qrContainer.querySelector('img');
-    let canvas = qrContainer.querySelector('canvas');
+  const img = qrContainer.querySelector('img');
+  const canvas = qrContainer.querySelector('canvas');
+  let url = "";
 
-    let url = "";
-    if (img && img.src) {
-        url = img.src;
-    }
-    else if (canvas) {
-        url = canvas.toDataURL();
-    }
+  if (img && img.src) {
+    url = img.src;
+  } else if (canvas) {
+    url = canvas.toDataURL("image/png");
+  }
 
-    if (url) {
-        let a = document.createElement('a');
-        a.href = url;
-        a.download = "qrcode.png";
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-    }
-})
+  if (url) {
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = "qrcode.png";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  } else {
+    alert("⚠️ Pehle QR code generate kar lijiye!");
+  }
+});
